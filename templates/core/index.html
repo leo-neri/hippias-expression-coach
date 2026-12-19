@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hippias - Treinamento de Expressividade</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/htmx.org@1.9.9"></script>
+    <link rel="stylesheet" href="{% static 'core/css/styles.css' %}">
+</head>
+<body class="bg-gray-100">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800">Hippias</h1>
+            <p class="text-xl text-gray-600">Treinamento de Expressividade em Tempo Real</p>
+        </header>
+
+        <main class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Área de Vídeo -->
+            <div class="bg-white rounded-lg shadow-lg p-4">
+                <h2 class="text-2xl font-semibold mb-4">Câmera</h2>
+                <div class="relative aspect-w-16 aspect-h-9">
+                    <video id="videoElement" class="w-full h-full object-cover rounded" autoplay playsinline></video>
+                    <canvas id="overlayCanvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+                </div>
+                <div class="mt-4 flex justify-center space-x-4">
+                    <button id="startButton" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                        Iniciar
+                    </button>
+                    <button id="stopButton" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600" disabled>
+                        Parar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Área de Feedback -->
+            <div class="bg-white rounded-lg shadow-lg p-4">
+                <h2 class="text-2xl font-semibold mb-4">Feedback em Tempo Real</h2>
+                <div id="feedbackArea" class="space-y-4">
+                    <!-- Expressões Faciais -->
+                    <div class="p-4 bg-gray-50 rounded">
+                        <h3 class="font-semibold text-lg mb-2">Expressões Faciais</h3>
+                        <div id="expressionMetrics" class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span>Sorriso</span>
+                                <div class="w-48 bg-gray-200 rounded-full h-2.5">
+                                    <div id="smileBar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span>Engajamento</span>
+                                <div class="w-48 bg-gray-200 rounded-full h-2.5">
+                                    <div id="engagementBar" class="bg-green-600 h-2.5 rounded-full" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Atenção -->
+                    <div class="p-4 bg-gray-50 rounded">
+                        <h3 class="font-semibold text-lg mb-2">Atenção</h3>
+                        <div id="attentionStatus" class="text-center">
+                            <span class="text-green-500">✓ Olhando para frente</span>
+                        </div>
+                    </div>
+
+                    <!-- Dicas -->
+                    <div class="p-4 bg-gray-50 rounded">
+                        <h3 class="font-semibold text-lg mb-2">Dicas</h3>
+                        <div id="tips" class="text-gray-700">
+                            Aguardando análise...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{% static 'core/js/main.js' %}"></script>
+</body>
+</html>

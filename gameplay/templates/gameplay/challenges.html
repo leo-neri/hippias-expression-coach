@@ -1,0 +1,192 @@
+{% extends 'gameplay/base_gameplay.html' %}
+
+{% block gameplay_content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold">Desafios</h1>
+        <div class="flex space-x-4">
+            <a href="{% url 'gameplay:achievements' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+                Ver Conquistas
+            </a>
+        </div>
+    </div>
+
+    <!-- Lista de desafios -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {% for challenge in available_challenges %}
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-bold">{{ challenge.title }}</h3>
+                    <span class="px-3 py-1 text-sm font-semibold rounded-full
+                        {% if challenge.difficulty == 'beginner' %}
+                            bg-green-100 text-green-800
+                        {% elif challenge.difficulty == 'intermediate' %}
+                            bg-yellow-100 text-yellow-800
+                        {% else %}
+                            bg-red-100 text-red-800
+                        {% endif %}
+                    ">
+                        {{ challenge.difficulty|title }}
+                    </span>
+                </div>
+                
+                <p class="text-gray-600 mb-4">{{ challenge.description }}</p>
+                
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Sorriso</span>
+                        <span class="font-semibold">{{ challenge.target_smile_score|floatformat:1 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Engajamento</span>
+                        <span class="font-semibold">{{ challenge.target_engagement_score|floatformat:1 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Clareza</span>
+                        <span class="font-semibold">{{ challenge.target_speech_clarity|floatformat:1 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Duração</span>
+                        <span class="font-semibold">{{ challenge.duration_seconds }} segundos</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-6 py-4 bg-gray-50 flex items-center justify-between">
+                <div class="flex items-center">
+                    <svg class="w-5 h-5 text-yellow-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+                    </svg>
+                    <span class="font-bold">{{ challenge.points }} pontos</span>
+                </div>
+                
+                <button
+                    class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700 start-challenge"
+                    data-challenge-id="{{ challenge.id }}"
+                    data-duration="{{ challenge.duration_seconds }}"
+                >
+                    Iniciar Desafio
+                </button>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-2 text-center py-12">
+            <h3 class="text-xl font-semibold text-gray-600">
+                Parabéns! Você completou todos os desafios disponíveis.
+            </h3>
+            <p class="text-gray-500 mt-2">
+                Volte mais tarde para novos desafios.
+            </p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Modal de desafio -->
+<div id="challenge-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full mx-4">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-2xl font-bold">Desafio em Andamento</h2>
+                <button class="text-gray-500 hover:text-gray-700" id="close-modal">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- Timer -->
+                <div class="text-center">
+                    <div class="text-4xl font-bold" id="challenge-timer">00:00</div>
+                    <p class="text-gray-600">Tempo Restante</p>
+                </div>
+                
+                <!-- Métricas em tempo real -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="text-2xl font-bold" id="smile-score">0.0</div>
+                        <p class="text-gray-600">Sorriso</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="text-2xl font-bold" id="engagement-score">0.0</div>
+                        <p class="text-gray-600">Engajamento</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="text-2xl font-bold" id="clarity-score">0.0</div>
+                        <p class="text-gray-600">Clareza</p>
+                    </div>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="text-2xl font-bold" id="volume-score">0.0</div>
+                        <p class="text-gray-600">Volume</p>
+                    </div>
+                </div>
+                
+                <!-- Preview de vídeo -->
+                <div class="relative aspect-video bg-black rounded-lg overflow-hidden">
+                    <video id="challenge-video" class="absolute inset-0 w-full h-full object-cover"></video>
+                </div>
+            </div>
+        </div>
+        
+        <div class="px-6 py-4 bg-gray-50 flex justify-end rounded-b-lg">
+            <button class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700" id="end-challenge">
+                Encerrar Desafio
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de resultado -->
+<div id="result-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+        <div class="p-6">
+            <div id="success-result" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-green-100 mb-4">
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Desafio Concluído!</h2>
+                </div>
+                
+                <div class="space-y-4 mb-6">
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600">Pontos Ganhos</span>
+                        <span class="font-bold text-xl" id="points-earned">0</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-gray-600">Novo Nível</span>
+                        <span class="font-bold text-xl" id="new-level">0</span>
+                    </div>
+                </div>
+                
+                <div id="new-achievements" class="hidden">
+                    <h3 class="font-semibold text-lg mb-3">Novas Conquistas!</h3>
+                    <div class="space-y-3" id="achievements-list"></div>
+                </div>
+            </div>
+            
+            <div id="failure-result" class="hidden">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-100 mb-4">
+                        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">Tente Novamente!</h2>
+                    <p class="text-gray-600 mt-2" id="failure-message"></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="px-6 py-4 bg-gray-50 flex justify-end rounded-b-lg">
+            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700" id="close-result">
+                Continuar
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

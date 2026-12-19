@@ -1,0 +1,86 @@
+{% extends 'gameplay/base_gameplay.html' %}
+
+{% block gameplay_content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <h1 class="text-3xl font-bold">Conquistas</h1>
+        <div class="flex space-x-4">
+            <a href="{% url 'gameplay:challenges' %}" class="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700">
+                Ver Desafios
+            </a>
+        </div>
+    </div>
+
+    <!-- Conquistas desbloqueadas -->
+    <div>
+        <h2 class="text-2xl font-bold mb-4">Desbloqueadas</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for achievement in unlocked_achievements %}
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 flex items-center justify-center bg-green-100 rounded-lg mr-4">
+                        <i class="{{ achievement.icon }} text-2xl text-green-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">{{ achievement.name }}</h3>
+                        <p class="text-sm text-gray-600">{{ achievement.points }} pontos</p>
+                    </div>
+                </div>
+                <p class="text-gray-600">{{ achievement.description }}</p>
+            </div>
+            {% empty %}
+            <div class="col-span-2">
+                <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                    <p class="text-gray-600">
+                        Você ainda não desbloqueou nenhuma conquista.
+                        Complete desafios para ganhar conquistas!
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Conquistas bloqueadas -->
+    <div>
+        <h2 class="text-2xl font-bold mb-4">Bloqueadas</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {% for achievement in locked_achievements %}
+            <div class="bg-white rounded-lg shadow-md p-6 opacity-75">
+                <div class="flex items-center mb-4">
+                    <div class="w-12 h-12 flex items-center justify-center bg-gray-100 rounded-lg mr-4">
+                        <i class="{{ achievement.icon }} text-2xl text-gray-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold">{{ achievement.name }}</h3>
+                        <p class="text-sm text-gray-600">{{ achievement.points }} pontos</p>
+                    </div>
+                </div>
+                <p class="text-gray-600">{{ achievement.description }}</p>
+                
+                <div class="mt-4 text-sm">
+                    <span class="text-gray-500">Requisito:</span>
+                    {% if achievement.requirement_type == 'session_count' %}
+                        <span>Complete {{ achievement.requirement_value }} sessões</span>
+                    {% elif achievement.requirement_type == 'total_score' %}
+                        <span>Alcance {{ achievement.requirement_value }} pontos totais</span>
+                    {% elif achievement.requirement_type == 'streak' %}
+                        <span>Mantenha uma sequência de {{ achievement.requirement_value }} dias</span>
+                    {% elif achievement.requirement_type == 'challenge' %}
+                        <span>Complete o desafio específico</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-2">
+                <div class="bg-white rounded-lg shadow-md p-6 text-center">
+                    <p class="text-gray-600">
+                        Parabéns! Você desbloqueou todas as conquistas disponíveis.
+                    </p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

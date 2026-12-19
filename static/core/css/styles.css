@@ -1,0 +1,49 @@
+/* Aspect ratio para o container de vídeo */
+.aspect-w-16 {
+    position: relative;
+    padding-bottom: 56.25%; /* 16:9 */
+}
+
+.aspect-w-16 > * {
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+}
+
+/* Animações para as barras de progresso */
+.bg-blue-600,
+.bg-green-600 {
+    transition: width 0.3s ease-in-out;
+}
+
+/* Melhorias na responsividade */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .grid {
+        gap: 1rem;
+    }
+}
+
+/* Melhorias na acessibilidade */
+button:focus {
+    outline: 2px solid #4F46E5;
+    outline-offset: 2px;
+}
+
+/* Animação para dicas */
+#tips {
+    transition: all 0.3s ease-in-out;
+}
+
+/* Estilo para o overlay do canvas */
+#overlayCanvas {
+    pointer-events: none;
+}
